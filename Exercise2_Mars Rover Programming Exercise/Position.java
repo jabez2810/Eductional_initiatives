@@ -1,22 +1,25 @@
 import java.util.Objects;
 
 public class Position {
-    int x;
-    int y;
+    private int x;
+    private int y;
 
     public Position(int x, int y) {
         this.x = x;
         this.y = y;
     }
 
-    public Position move(Direction direction) {
-        switch (direction) {
+    public int getX() { return x; }
+    public int getY() { return y; }
+
+    public Position move(Direction dir) {
+        switch (dir) {
             case NORTH: return new Position(x, y + 1);
             case SOUTH: return new Position(x, y - 1);
             case EAST:  return new Position(x + 1, y);
             case WEST:  return new Position(x - 1, y);
-            default: return this;
         }
+        return this;
     }
 
     @Override

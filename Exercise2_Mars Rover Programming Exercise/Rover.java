@@ -1,17 +1,15 @@
 public class Rover {
     private Position position;
     private Direction direction;
+    private Grid grid;
 
-    public Rover(Position start, Direction direction) {
+    public Rover(Position start, Direction direction, Grid grid) {
         this.position = start;
         this.direction = direction;
+        this.grid = grid;
     }
 
-    public void executeCommand(Command command) {
-        command.execute();
-    }
-
-    public void move(Grid grid) {
+    public void move() {
         Position newPos = position.move(direction);
         if (grid.isInside(newPos) && !grid.isObstacle(newPos)) {
             position = newPos;
@@ -28,15 +26,6 @@ public class Rover {
         direction = direction.turnRight();
     }
 
-    public String getStatusReport() {
-        return "Rover is at " + position + " facing " + direction + ".";
-    }
-
-    public Position getPosition() {
-        return position;
-    }
-
-    public Direction getDirection() {
-        return direction;
-    }
+    public Position getPosition() { return position; }
+    public Direction getDirection() { return direction; }
 }
