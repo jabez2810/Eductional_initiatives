@@ -4,7 +4,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        // Grid
+        // Grid dimensions
         System.out.print("Enter grid width: ");
         int width = scanner.nextInt();
         System.out.print("Enter grid height: ");
@@ -14,55 +14,37 @@ public class Main {
         System.out.print("Enter number of obstacles: ");
         int obstacleCount = scanner.nextInt();
         Set<Position> obstacles = new HashSet<>();
+        scanner.nextLine(); // consume newline
         for (int i = 0; i < obstacleCount; i++) {
-            System.out.print("Enter obstacle " + (i + 1) + " (x y): ");
-            int ox = scanner.nextInt();
-            int oy = scanner.nextInt();
+            System.out.print("Enter obstacle " + (i + 1) + " (x y or x,y): ");
+            String input = scanner.nextLine().trim();
+            String[] parts = input.contains(",") ? input.split(",") : input.split(" ");
+            int ox = Integer.parseInt(parts[0].trim());
+            int oy = Integer.parseInt(parts[1].trim());
             obstacles.add(new Position(ox, oy));
         }
 
-        Grid grid = new Grid(width, height, obstacles);
+        // Rover initial position
+        System.out.print("Enter rover initial X: ");
+        int rx = scanner.nextInt();
+        System.out.print("Enter rover initial Y: ");
+        int ry = scanner.nextInt();
+        System.out.print("Enter rover initial direction (N/E/S/W): ");
+        String dir = scanner.next().trim().toUpperCase();
 
-        // Rover start
-        System.out.print("Enter starting X: ");
-        int startX = scanner.nextInt();
-        System.out.print("Enter starting Y: ");
-        int startY = scanner.nextInt();
-        System.out.print("Enter starting direction (N/E/S/W): ");
-        String dirInput = scanner.next().toUpperCase();
-
-        Direction startDir;
-        switch (dirInput) {
-            case "N": startDir = Direction.NORTH; break;
-            case "E": startDir = Direction.EAST; break;
-            case "S": startDir = Direction.SOUTH; break;
-            case "W": startDir = Direction.WEST; break;
-            default:
-                throw new IllegalArgumentException("Invalid direction. Must be N/E/S/W.");
-        }
-
-        Rover rover = new Rover(new Position(startX, startY), startDir);
+        Rover rover = new Rover(new Position(rx, ry), Direction.valueOf(dir), width, height, obstacles);
 
         // Commands
-        System.out.print("Enter commands (e.g. MMRMLM): ");
-        String commandInput = scanner.next().toUpperCase();
-
-        List<Command> commands = new ArrayList<>();
-        for (char c : commandInput.toCharArray()) {
-            switch (c) {
-                case 'M': commands.add(new MoveCommand(rover, grid)); break;
-                case 'L': commands.add(new TurnLeftCommand(rover)); break;
-                case 'R': commands.add(new TurnRightCommand(rover)); break;
-                default: System.out.println("Ignoring invalid command: " + c);
-            }
+        System.out.print("Enter number of commands: ");
+        int commandCount = scanner.nextInt();
+        System.out.println("Enter commands (L=Left, R=Right, M=Move):");
+        for (int i = 0; i < commandCount; i++) {
+            String command = scanner.next().trim().toUpperCase();
+            rover.executeCommand(command);
         }
 
-        // Execute
-        for (Command cmd : commands) {
-            rover.executeCommand(cmd);
-        }
+        System.out.println("Final Position: " + rover.getPosition() + " facing " + rover.getDirection());
 
-        System.out.println(rover.getStatusReport());
         scanner.close();
     }
 }
